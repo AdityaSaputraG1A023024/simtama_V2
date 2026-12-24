@@ -7,7 +7,9 @@ use App\Enums\Peran;
 use App\Enums\StatusUjian;
 use App\Livewire\Dosen\Kesediaan as DosenKesediaan;
 use App\Livewire\Mahasiswa\Ujian as MhsUjian;
+use App\Livewire\Staf\HariH;
 use App\Livewire\Staf\Penjadwalan;
+use App\Livewire\Staf\Tasted;
 use App\Models\Dosen;
 use App\Models\KesediaanDosen;
 use App\Models\KomprePendaftaran;
@@ -20,7 +22,10 @@ use App\Models\Ujian;
 use App\Models\User;
 use App\Services\LaporanProdi;
 use App\Services\LayananJadwal;
+use App\Services\LayananTasted;
 use App\Services\LayananUjian;
+use App\Support\Pengaturan;
+use App\Support\Tugas;
 use Carbon\CarbonImmutable;
 use Database\Seeders\PeranIzinSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -220,6 +225,72 @@ class KesediaanPenjadwalanTest extends TestCase
         // Ruang tak dikenal → kembali ke semua ruang.
         $lc->call('pilihRuang', 'Ruang Antah')->assertSet('ruangTampil', '');
         $this->assertSame('', $this->staf->fresh()->preferensi('jadwal_ruang'));
+    }
+
+    public function test_tasted_dicatat_perlu_diperbarui_dan_nilai(): void
+    {
+        $u = $this->siapJadwal('G1A022021');
+        $h = $this->hariPertama();
+        $ruang = $this->jadwal()->ruang();
+        $this->jadwal()->tempatkan($u, $h->setTime(8, 0), $ruang[0]);
+        $this->jadwal()->terbitkan([$u->id], $this->staf);
+        $u = $u->fresh();
+        $this->assertSame('tasted', pengaturan('ba.sumber'));
+        $this->assertSame('belum', $u->statusTasted());
+
+        $this->actingAs($this->staf);
+        $this->assertContains(['file', 'Seminar perlu dicatat/diperbarui di TASTED', 1, route('kelola.tasted', ['tab' => 'belum'])], Tugas::untuk($this->staf));
+        Livewire::test(HariH::class, ['ujian' => $u])
+            ->assertSee('Catat di TASTED')->assertSee('Cetak lembar penilaian')->assertDontSee('Cetak BA')
+            ->assertSee('Mhs G1A022021')->assertSee($this->ketua->nama)
+            ->set('tastedNomor', 'BA/123')->call('catatTasted')->assertHasNoErrors();
+        $u = $u->fresh();
+        $this->assertSame('sudah', $u->statusTasted());
+        $this->assertSame('BA/123', $u->tasted_nomor);
+        $this->assertSame($this->staf->id, $u->tasted_oleh);
+        $this->get(route('ujian.ba-kosong', [$u, 'lembar' => 1]))->assertOk();
+
+        // Jadwal dipindah setelah dicatat → perlu diperbarui + staf dikabari sekali.
+        $alt = $this->jadwal()->alternatif($u, 1)[0];
+        $this->jadwal()->ubah($u, 'pindah', ['mulai' => $alt['mulai']->toDateTimeString(), 'ruang' => $alt['ruang'], 'paksa' => true], 'Ruang dipakai', $this->staf);
+        $u = $u->fresh();
+        $this->assertSame('perlu', $u->statusTasted());
+        $this->assertStringContainsString('jadwal berubah', $u->tasted_ubah_ket);
+        $this->assertSame(1, $this->staf->notifications()->where('data->judul', 'Perbarui data di TASTED')->count());
+        Livewire::test(Tasted::class)->set('tab', 'perlu')->assertSee('Mhs G1A022021');
+        $csv = $this->get(route('kelola.tasted.csv', ['tab' => 'perlu']))->assertOk()->streamedContent();
+        $this->assertStringContainsString('BA/123', $csv);
+
+        Livewire::test(HariH::class, ['ujian' => $u])->assertSee('Sudah diperbarui di TASTED')->call('catatTasted');
+        $this->assertSame('sudah', $u->fresh()->statusTasted());
+        $this->assertSame('BA/123', $u->fresh()->tasted_nomor); // nomor lama dipertahankan
+
+        // Ganti penguji → perlu diperbarui; penguji sama → tidak.
+        app(LayananUjian::class)->tetapkanPenguji($u->fresh(), $this->ketua, $this->anggota, $this->koord);
+        $this->assertSame('sudah', $u->fresh()->statusTasted());
+        $lain = $this->dosen();
+        app(LayananUjian::class)->tetapkanPenguji($u->fresh(), $this->ketua, $lain, $this->koord);
+        $this->assertSame('perlu', $u->fresh()->statusTasted());
+        $this->assertStringContainsString('penguji berubah', $u->fresh()->tasted_ubah_ket);
+        app(LayananTasted::class)->catat($u->fresh(), $this->staf);
+
+        // Catat nilai (opsi admin): setelah hasil dikunci ada langkah kedua.
+        app(Pengaturan::class)->set(['tasted.catat_nilai' => true]);
+        $u->fresh()->forceFill(['dikunci_at' => now(), 'status' => StatusUjian::Selesai, 'nilai' => 81])->saveQuietly();
+        $this->assertSame('nilai', $u->fresh()->statusTasted());
+        Livewire::test(HariH::class, ['ujian' => $u->fresh()])->assertSee('Nilai untuk TASTED')->call('catatNilaiTasted');
+        $this->assertSame('sudah', $u->fresh()->statusTasted());
+
+        // Mahasiswa & dosen tidak melihat TASTED.
+        $this->actingAs($u->skripsi->mahasiswa->user);
+        Livewire::test(MhsUjian::class)->assertDontSee('TASTED');
+
+        // BA dari SIMTAMA: fitur TASTED tidak tampil.
+        $this->actingAs($this->staf);
+        app(Pengaturan::class)->set(['ba.sumber' => 'simtama']);
+        $this->assertNull($u->fresh()->statusTasted());
+        Livewire::test(HariH::class, ['ujian' => $u->fresh()])->assertDontSee('Catat di TASTED')->assertSee('Cetak BA');
+        $this->get(route('kelola.tasted'))->assertNotFound();
     }
 
     public function test_ubah_jadwal_mendadak(): void

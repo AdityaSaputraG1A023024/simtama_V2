@@ -50,6 +50,7 @@ class UjianController extends Controller
             's' => $ujian->skripsi,
             'rubrik' => $layanan->rubrikUjian($ujian),
             'rubrikArtikel' => $layanan->rubrikArtikel($ujian),
-        ])->setPaper('a4')->stream('ba-'.$ujian->jenis->value.'-'.$ujian->skripsi->mahasiswa->nim.'.pdf');
+            'denganBa' => ! $request->boolean('lembar'), // BA dari TASTED: cetak lembar penilaian saja
+        ])->setPaper('a4')->stream(($request->boolean('lembar') ? 'lembar-nilai-' : 'ba-').$ujian->jenis->value.'-'.$ujian->skripsi->mahasiswa->nim.'.pdf');
     }
 }

@@ -8,6 +8,7 @@ use App\Models\KehadiranAudiens;
 use App\Models\Ujian;
 use App\Models\UjianDosen;
 use App\Services\HadirQr;
+use App\Services\LayananTasted;
 use App\Services\LayananUjian;
 use App\Support\BatasUnggah;
 use App\Support\KodeQr;
@@ -51,6 +52,8 @@ class HariH extends Component
     public array $hadir = [];
 
     public string $nim = '';
+
+    public string $tastedNomor = '';
 
     public function mount(Ujian $ujian): void
     {
@@ -151,6 +154,30 @@ class HariH extends Component
         KehadiranAudiens::query()->where('ujian_id', $this->ujian->id)->whereKey($id)->delete();
     }
 
+    // ------------------------------------------------ TASTED (sistem kampus)
+
+    public function catatTasted(LayananTasted $t): void
+    {
+        $this->validate(['tastedNomor' => ['nullable', 'string', 'max:64']], [], ['tastedNomor' => 'nomor BA']);
+        $t->catat($this->ujian, auth()->user(), $this->tastedNomor ?: null);
+        $this->reset('tastedNomor');
+        $this->ujian->refresh();
+        session()->flash('status', 'Ditandai sudah dicatat di TASTED.');
+    }
+
+    public function batalTasted(LayananTasted $t): void
+    {
+        $t->batal($this->ujian, auth()->user());
+        $this->ujian->refresh();
+    }
+
+    public function catatNilaiTasted(LayananTasted $t): void
+    {
+        $t->catatNilaiUjian($this->ujian, auth()->user());
+        $this->ujian->refresh();
+        session()->flash('status', 'Nilai ditandai sudah dicatat di TASTED.');
+    }
+
     public function render(LayananUjian $layanan)
     {
         $this->ujian->load(['skripsi.mahasiswa', 'dosen.dosen.user', 'dosen.buktiRevisi', 'periode', 'baScan']);
@@ -166,6 +193,9 @@ class HariH extends Component
             'terpilih' => $terpilih,
             'rubrik' => $terpilih && $this->atasNamaAksi === 'nilai' ? $layanan->rubrikUjian($this->ujian) : [],
             'rubrikArtikel' => $terpilih && $this->atasNamaAksi === 'nilai' ? $layanan->rubrikArtikel($this->ujian) : [],
+            'tasted' => $this->ujian->statusTasted(),
+            'dataTasted' => LayananTasted::aktif() && $this->ujian->jadwal_mulai ? app(LayananTasted::class)->data($this->ujian) : [],
+            'nilaiTasted' => LayananTasted::catatNilai() && $this->ujian->dikunci_at && $this->ujian->tasted_at ? app(LayananTasted::class)->dataNilai($this->ujian) : [],
         ]);
     }
 

@@ -19,6 +19,7 @@ enum Izin: string
     case KelolaKelulusan = 'kelola-kelulusan';
     case LihatLaporan = 'lihat-laporan';
     case LihatLogSistem = 'lihat-log-sistem';
+    case KelolaLaporanMasalah = 'kelola-laporan-masalah';
 
     /** @return array<string, list<self>> */
     public static function perPeran(): array

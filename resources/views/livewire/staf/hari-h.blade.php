@@ -3,7 +3,11 @@
     <div class="flex flex-wrap items-center gap-2">
         <x-status-chip :status="$u->status" />
         <div class="ml-auto flex flex-wrap gap-2">
-            <a href="{{ route('ujian.ba-kosong', $u) }}" target="_blank" class="btn btn-ghost btn-sm"><x-ikon n="printer" size="14" />Cetak BA & lembar nilai</a>
+            @if (\App\Services\LayananTasted::aktif())
+                <a href="{{ route('ujian.ba-kosong', [$u, 'lembar' => 1]) }}" target="_blank" class="btn btn-ghost btn-sm"><x-ikon n="printer" size="14" />Cetak lembar penilaian</a>
+            @else
+                <a href="{{ route('ujian.ba-kosong', $u) }}" target="_blank" class="btn btn-ghost btn-sm"><x-ikon n="printer" size="14" />Cetak BA & lembar nilai</a>
+            @endif
             @if ($u->baScan)<a href="{{ route('berkas.show', [$u->baScan, 'lihat' => 1]) }}" class="btn btn-ghost btn-sm"><x-ikon n="file" size="14" />BA bertanda tangan</a>@endif
             @if ($u->dikunci_at)<a href="{{ route('ujian.berita-acara', $u) }}" target="_blank" class="btn btn-ghost btn-sm"><x-ikon n="file" size="14" />Rekap nilai</a>@endif
         </div>
@@ -19,6 +23,66 @@
             </div>
         </div>
     </section>
+
+    {{-- TASTED: catatan resmi kampus + sumber BA (urusan staf) --}}
+    @if ($tasted)
+        @php [$lblT, $chipT] = \App\Services\LayananTasted::LABEL[$tasted]; @endphp
+        <section class="card" x-data="{ disalin: null, salin(teks, k) { const ok = () => { this.disalin = k; setTimeout(() => this.disalin = null, 1500) }; if (navigator.clipboard && isSecureContext) { navigator.clipboard.writeText(teks).then(ok) } else { const t = document.createElement('textarea'); t.value = teks; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); ok() } } }">
+            <div class="card-head">
+                <span class="card-ikon"><x-ikon n="file" size="16" /></span>
+                <div><div class="card-title">Catat di TASTED & cetak BA</div><div class="card-sub">Berita acara dicetak dari TASTED. Salin data di bawah ke TASTED.</div></div>
+                <span class="chip {{ $chipT }} ml-auto">{{ $lblT }}</span>
+            </div>
+            @if ($tasted === 'perlu')
+                <div class="mb-3 rounded-lg bg-rose-50 ring-1 ring-inset ring-rose-200 px-3 py-2 text-[12.5px] text-rose-800">
+                    Setelah dicatat, {{ $u->tasted_ubah_ket ?: 'data berubah' }} ({{ $u->tasted_ubah_at?->translatedFormat('j M H:i') }}). Perbarui di TASTED dan cetak ulang BA.
+                </div>
+            @endif
+            @php $semua = collect($dataTasted)->map(fn ($b) => $b[0].': '.$b[1])->implode("\n"); @endphp
+            <dl class="grid gap-x-3 sm:grid-cols-[170px_minmax(0,1fr)_auto] text-[13px] divide-y divide-slate-100 sm:divide-y-0">
+                @foreach ($dataTasted as $i => [$k, $v])
+                    <dt class="text-slate-500 pt-1.5 sm:py-1">{{ $k }}</dt>
+                    <dd class="text-slate-800 break-words sm:py-1 !border-0">{{ $v }}</dd>
+                    <dd class="!border-0 pb-1.5 sm:py-0.5"><button type="button" x-on:click="salin(@js($v), {{ $i }})" class="text-[11.5px] text-navy-500 hover:underline" x-text="disalin === {{ $i }} ? 'Tersalin' : 'Salin'">Salin</button></dd>
+                @endforeach
+            </dl>
+            <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2">
+                <button type="button" x-on:click="salin(@js($semua), 'semua')" class="btn btn-ghost btn-sm"><x-ikon n="clipboard" size="14" /><span x-text="disalin === 'semua' ? 'Tersalin' : 'Salin semua'">Salin semua</span></button>
+                @if ($tasted === 'belum' || $tasted === 'perlu')
+                    <form wire:submit="catatTasted" class="flex flex-wrap items-center gap-2 ml-auto">
+                        <input wire:model="tastedNomor" class="field !w-44 !h-8" placeholder="{{ $u->tasted_nomor ?: 'Nomor BA TASTED (opsional)' }}">
+                        <button class="btn btn-sm"><x-ikon n="check" size="14" />{{ $tasted === 'perlu' ? 'Sudah diperbarui di TASTED' : 'Sudah dicatat di TASTED' }}</button>
+                    </form>
+                    @error('tastedNomor')<p class="err w-full">{{ $message }}</p>@enderror
+                @else
+                    <span class="ml-auto text-[12px] text-slate-500">Dicatat {{ $u->tastedOleh?->name }} · {{ $u->tasted_at?->translatedFormat('j M Y H:i') }}@if ($u->tasted_nomor) · BA {{ $u->tasted_nomor }}@endif</span>
+                    <button type="button" wire:click="batalTasted" wire:confirm="Batalkan tanda sudah dicatat di TASTED?" class="text-[12px] text-slate-400 hover:text-rose-600">Batalkan</button>
+                @endif
+            </div>
+
+            @if ($nilaiTasted)
+                @php $semuaNilai = collect($nilaiTasted)->map(fn ($b) => $b[0].': '.$b[1])->implode("\n"); @endphp
+                <div class="mt-3 rounded-xl bg-slate-50 ring-1 ring-inset ring-slate-200 p-3">
+                    <div class="text-[13px] font-bold text-navy mb-1">Nilai untuk TASTED</div>
+                    <dl class="grid gap-x-3 grid-cols-[minmax(0,1fr)_auto_auto] text-[12.5px]">
+                        @foreach ($nilaiTasted as $i => [$k, $v])
+                            <dt class="text-slate-600 py-0.5 truncate">{{ $k }}</dt>
+                            <dd class="font-semibold tabular-nums text-slate-800 py-0.5">{{ $v }}</dd>
+                            <dd class="py-0.5"><button type="button" x-on:click="salin(@js($v), 'n{{ $i }}')" class="text-[11.5px] text-navy-500 hover:underline" x-text="disalin === 'n{{ $i }}' ? 'Tersalin' : 'Salin'">Salin</button></dd>
+                        @endforeach
+                    </dl>
+                    <div class="mt-2 flex flex-wrap items-center gap-2">
+                        <button type="button" x-on:click="salin(@js($semuaNilai), 'nilai')" class="btn btn-ghost btn-sm"><span x-text="disalin === 'nilai' ? 'Tersalin' : 'Salin semua nilai'">Salin semua nilai</span></button>
+                        @if ($u->tasted_nilai_at)
+                            <span class="ml-auto text-[12px] text-slate-500">Nilai dicatat {{ $u->tastedNilaiOleh?->name }} · {{ $u->tasted_nilai_at->translatedFormat('j M Y H:i') }}</span>
+                        @else
+                            <button wire:click="catatNilaiTasted" class="btn btn-sm ml-auto"><x-ikon n="check" size="14" />Nilai sudah dicatat di TASTED</button>
+                        @endif
+                    </div>
+                </div>
+            @endif
+        </section>
+    @endif
 
     <div class="grid gap-4 lg:grid-cols-2 items-start">
         {{-- Kehadiran dosen --}}
@@ -97,7 +161,7 @@
             @if ($u->status === S::Berlangsung)
                 <form wire:submit="kunciHasil" class="mt-3 rounded-xl bg-navy-50/60 ring-1 ring-inset ring-navy-100 p-3">
                     <div class="text-[13px] font-bold text-navy">Kunci hasil {{ $u->jenis->singkat() }}</div>
-                    <p class="text-[11.5px] text-slate-500 mb-2">Isi nilai keempat dosen dari lembar penilaian, lalu unggah scan berita acara yang sudah ditandatangani basah.</p>
+                    <p class="text-[11.5px] text-slate-500 mb-2">Isi nilai keempat dosen dari lembar penilaian, lalu unggah scan berita acara{{ \App\Services\LayananTasted::aktif() ? ' TASTED' : '' }} yang sudah ditandatangani basah.</p>
                     @if ($hambatanKunci)
                         <ul class="text-[12px] text-amber-700">@foreach ($hambatanKunci as $h)<li>• {{ $h }}</li>@endforeach</ul>
                     @else

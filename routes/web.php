@@ -84,6 +84,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/ujian/{ujian}/ba-kosong', [UjianController::class, 'baKosong'])->name('ujian.ba-kosong');
 
     Route::livewire('/notifikasi', Livewire\Notifikasi\Index::class)->name('notifikasi.index');
+    Route::livewire('/laporan-masalah', Livewire\LaporanMasalah\Index::class)->name('laporan.masalah');
     Route::get('/notifikasi/{id}', function (string $id) {
         $n = request()->user()->notifications()->findOrFail($id);
         $n->markAsRead();
@@ -171,6 +172,8 @@ Route::middleware('auth')->group(function () {
         Route::livewire('/kelola/jadwal', Livewire\Staf\Penjadwalan::class)->name('kelola.jadwal');
         Route::get('/kelola/jadwal/cetak', [JadwalController::class, 'cetak'])->name('kelola.jadwal.cetak');
         Route::get('/kelola/jadwal/ekspor', [JadwalController::class, 'ekspor'])->name('kelola.jadwal.ekspor');
+        Route::livewire('/kelola/tasted', Livewire\Staf\Tasted::class)->name('kelola.tasted');
+        Route::get('/kelola/tasted.csv', [JadwalController::class, 'tasted'])->name('kelola.tasted.csv');
         Route::livewire('/kelola/kesediaan', Livewire\Staf\Kesediaan::class)->name('kelola.kesediaan');
         Route::livewire('/kelola/kesediaan/{dosen}', Livewire\Dosen\Kesediaan::class)->name('kelola.kesediaan.dosen');
         Route::livewire('/pengaturan/syarat', Livewire\Pengaturan\Syarat::class)->name('pengaturan.syarat');
@@ -182,6 +185,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
         Route::livewire('/koreksi', Livewire\Admin\Koreksi::class)->name('koreksi');
         Route::livewire('/kesehatan', Livewire\Admin\Kesehatan::class)->name('kesehatan');
+        Route::livewire('/laporan-masalah', Livewire\Admin\LaporanMasalah::class)->middleware('permission:kelola-laporan-masalah')->name('laporan-masalah');
         Route::redirect('/log', '/admin/log-sistem?modul=admin')->name('log');
         Route::livewire('/log-sistem', Livewire\Admin\LogSistem::class)->middleware('permission:lihat-log-sistem')->name('log-sistem');
         Route::get('/log-sistem.csv', [LogSistemController::class, 'csv'])->middleware('permission:lihat-log-sistem')->name('log-sistem.csv');

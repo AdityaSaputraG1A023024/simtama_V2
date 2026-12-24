@@ -24,6 +24,7 @@ class BatasUnggah
         'template_syarat' => ['Template syarat', 'Unggahan staf di Pengaturan → Syarat'],
         'pengumuman_dosen' => ['Lampiran pengumuman dosen', 'Pengumuman dosen untuk mahasiswa bimbingan'],
         'gambar_panduan' => ['Gambar panduan', 'Gambar artikel Pusat Panduan'],
+        'laporan_masalah' => ['Tangkapan layar laporan masalah', 'Laporan masalah sistem ke admin'],
     ];
 
     public static function umum(): int

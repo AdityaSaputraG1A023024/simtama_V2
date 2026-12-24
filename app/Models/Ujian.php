@@ -7,6 +7,7 @@ use App\Enums\Jalur;
 use App\Enums\JenisUjian;
 use App\Enums\StatusUjian;
 use App\Models\Concerns\DicatatLog;
+use App\Services\LayananTasted;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -36,6 +37,17 @@ class Ujian extends Model
     protected static function booted(): void
     {
         static::creating(fn (self $u) => $u->kode ??= (string) Str::uuid());
+        // Sudah dicatat di TASTED lalu jadwal/ruang/mode berubah atau ditunda → perlu diperbarui di TASTED.
+        static::updated(function (self $u) {
+            if (! $u->tasted_at) {
+                return;
+            }
+            if ($u->wasChanged('status') && $u->status === StatusUjian::PengujiDitetapkan) {
+                LayananTasted::tandaiUbah($u, 'jadwal ditunda');
+            } elseif ($u->wasChanged(['jadwal_mulai', 'ruang', 'mode', 'tautan_daring'])) {
+                LayananTasted::tandaiUbah($u, $u->wasChanged(['jadwal_mulai', 'ruang']) ? 'jadwal berubah' : 'bentuk pelaksanaan berubah');
+            }
+        });
     }
 
     protected function casts(): array
@@ -46,6 +58,7 @@ class Ujian extends Model
             'batas_revisi' => 'date', 'diverifikasi_at' => 'datetime', 'dikunci_at' => 'datetime', 'revisi_selesai_at' => 'datetime',
             'nilai' => 'decimal:2', 'nilai_artikel' => 'decimal:2', 'qr_aktif' => 'boolean', 'data_migrasi' => 'boolean', 'rubrik' => 'array',
             'draf_mulai' => 'datetime', 'diubah_at' => 'datetime', 'ditunda_at' => 'datetime',
+            'tasted_at' => 'datetime', 'tasted_ubah_at' => 'datetime', 'tasted_nilai_at' => 'datetime',
         ];
     }
 
@@ -121,6 +134,32 @@ class Ujian extends Model
     }
 
     /** Selesai dengan hasil minor/major dan revisi belum disetujui semua. */
+    public function tastedOleh(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'tasted_oleh');
+    }
+
+    public function tastedNilaiOleh(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'tasted_nilai_oleh');
+    }
+
+    /** Keadaan pencatatan di TASTED: belum | perlu | nilai | sudah, null = tidak perlu (BA dari SIMTAMA, data migrasi, belum dijadwalkan). */
+    public function statusTasted(): ?string
+    {
+        if (! LayananTasted::aktif() || $this->data_migrasi) {
+            return null;
+        }
+        if ($this->tasted_ubah_at) {
+            return 'perlu';
+        }
+        if ($this->tasted_at) {
+            return LayananTasted::catatNilai() && $this->dikunci_at && ! $this->tasted_nilai_at ? 'nilai' : 'sudah';
+        }
+
+        return in_array($this->status, [StatusUjian::Dijadwalkan, StatusUjian::Berlangsung], true) ? 'belum' : null;
+    }
+
     public function baScan(): BelongsTo
     {
         return $this->belongsTo(Berkas::class, 'ba_scan_id');

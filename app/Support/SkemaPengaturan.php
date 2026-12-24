@@ -112,6 +112,14 @@ class SkemaPengaturan
         ],
         'nilai' => [
             [
+                'kunci' => 'tasted', 'judul' => 'Berita acara & TASTED', 'ikon' => 'file',
+                'sub' => 'TASTED = sistem kampus yang diisi staf. Mahasiswa dan dosen tidak melihat bagian ini.',
+                'isian' => [
+                    ['ba.sumber', 'Berita acara dicetak dari', 'pilihan', 'opsi' => ['tasted' => 'TASTED (sistem kampus)', 'simtama' => 'SIMTAMA']],
+                    ['tasted.catat_nilai', 'Staf juga mencatat nilai di TASTED', 'ya_tidak'],
+                ],
+            ],
+            [
                 'kunci' => 'nilai_akhir', 'judul' => 'Bobot nilai akhir skripsi', 'ikon' => 'award',
                 'sub' => 'Panduan 2026 §2.7. Tiap jalur berjumlah 100%. Hanya berlaku untuk kelulusan yang disahkan setelah diubah.',
                 'isian' => [
@@ -195,6 +203,16 @@ class SkemaPengaturan
             ],
         ],
         'umum' => [
+            [
+                'kunci' => 'masalah', 'judul' => 'Laporan masalah sistem', 'ikon' => 'alert',
+                'sub' => 'Semua pemilik akun bisa melaporkan masalah sistem; hanya admin yang menangani.',
+                'isian' => [
+                    ['masalah.aktif', 'Terima laporan masalah', 'ya_tidak'],
+                    ['masalah.per_hari', 'Batas laporan per akun per hari', 'angka', 'min' => 1, 'max' => 50],
+                    ['masalah.tutup_hari', 'Tutup otomatis bila pelapor tidak menjawab (hari)', 'angka', 'min' => 1, 'max' => 60],
+                    ['masalah.jenis', 'Jenis masalah (satu per baris)', 'daftar', 'min' => 1],
+                ],
+            ],
             [
                 'kunci' => 'pemeliharaan', 'judul' => 'Mode pemeliharaan', 'ikon' => 'lock',
                 'sub' => 'Saat aktif hanya admin yang bisa masuk. Pengunjung lain melihat pesan di bawah.',

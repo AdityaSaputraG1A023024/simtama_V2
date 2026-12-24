@@ -6,6 +6,7 @@ use App\Enums\StatusUjian;
 use App\Models\Dosen;
 use App\Models\Periode;
 use App\Models\Ujian;
+use App\Services\LayananTasted;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
@@ -60,6 +61,32 @@ class JadwalController extends Controller
         return Pdf::loadView('pdf.jadwal', [
             'judul' => $judul, 'per' => $per, 'daftar' => $this->data($r),
         ])->setPaper('a4', 'landscape')->stream('jadwal-seminar'.($p ? '-'.$p->tahun.'-'.$p->bulan : '').'.pdf');
+    }
+
+    /** Rekap TASTED (CSV) per keadaan: belum | perlu | nilai | sudah, beserta data yang dicatat. */
+    public function tasted(Request $r, LayananTasted $t): StreamedResponse
+    {
+        abort_unless(LayananTasted::aktif(), 404);
+        $tab = in_array($r->query('tab'), ['belum', 'perlu', 'nilai', 'sudah'], true) ? $r->query('tab') : 'belum';
+        $daftar = LayananTasted::query($tab)->with(['skripsi.mahasiswa', 'dosen.dosen', 'tastedOleh'])->orderBy('jadwal_mulai')->get();
+
+        return response()->streamDownload(function () use ($daftar, $t) {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF");
+            $kepala = null;
+            foreach ($daftar as $u) {
+                $baris = $t->data($u);
+                if (! $kepala) {
+                    $kepala = array_merge(array_column($baris, 0), ['Keadaan', 'Dicatat oleh', 'Dicatat pada', 'Nomor BA', 'Perubahan']);
+                    fputcsv($out, $kepala, ';', '"', '');
+                }
+                $isi = array_column($baris, 1, 0);
+                fputcsv($out, array_merge(array_map(fn ($k) => $isi[$k] ?? '', array_slice($kepala, 0, -5)), [
+                    LayananTasted::LABEL[$u->statusTasted() ?? 'belum'][0] ?? '', $u->tastedOleh?->name, $u->tasted_at?->format('Y-m-d H:i'), $u->tasted_nomor, $u->tasted_ubah_ket,
+                ]), ';', '"', '');
+            }
+            fclose($out);
+        }, 'tasted-'.$tab.'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     public function ekspor(Request $r): StreamedResponse

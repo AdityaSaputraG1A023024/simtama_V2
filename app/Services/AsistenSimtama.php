@@ -194,7 +194,7 @@ class AsistenSimtama
         $dasar = TeksIndonesia::token($rapi);
         $semua = array_values(array_unique(array_merge($kata, $dasar)));
 
-        foreach (['belumTerdata', 'terkunci', 'tunjukkanHalaman', 'kelayakan', 'kontakProdi', 'kontak', 'ideJudul', 'peranLain', 'cariMahasiswa'] as $aturan) {
+        foreach (['belumTerdata', 'terkunci', 'tunjukkanHalaman', 'laporMasalah', 'kelayakan', 'kontakProdi', 'kontak', 'ideJudul', 'peranLain', 'cariMahasiswa'] as $aturan) {
             if ($j = $this->{$aturan}($rapi, $semua, $user)) {
                 return $j + ['jenis' => 'status', 'saran' => []];
             }
@@ -995,6 +995,24 @@ class AsistenSimtama
      *
      * @param  list<string>  $k
      */
+    /** Kalimat tentang galat/bug sistem → tawarkan Laporkan masalah (bukan untuk urusan administrasi). */
+    protected function laporMasalah(string $rapi, array $k, ?User $user): ?array
+    {
+        if (! $user || ! pengaturan('masalah.aktif')) {
+            return null;
+        }
+        $kata = preg_split('/\s+/', $rapi, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $galat = (bool) array_intersect($kata, ['error', 'eror', 'err', 'errornya', 'bug', 'ngebug', 'bugnya', 'crash', 'hang', 'ngehang', 'blank', 'lemot', 'ngelag', 'lag', 'macet', 'loading', 'rusak', 'berantakan', '500', '419', 'expired'])
+            || ($this->ada($k, 'takbisa', 'tidak') && (bool) array_intersect($kata, ['diklik', 'klik', 'pencet', 'dipencet', 'ditekan', 'login', 'logout', 'dibuka', 'kebuka', 'upload', 'diupload', 'loading']))
+            || ($this->ada($k, 'lapor', 'laporkan', 'melapor', 'laporan') && $this->ada($k, 'masalah', 'bug', 'error', 'eror', 'sistem', 'galat'));
+        if (! $galat) {
+            return null;
+        }
+
+        return ['teks' => 'Kalau ini masalah sistem (error, tombol tidak jalan, tampilan rusak, atau lambat), laporkan ke admin lewat tombol di bawah. Untuk masalah berkas, nilai, jadwal, atau data, hubungi staf prodi.',
+            'tautan' => [['Laporkan masalah', route('laporan.masalah', ['baru' => 1])]]];
+    }
+
     protected function terkunci(string $rapi, array $k, ?User $user): ?array
     {
         $kunci = $this->ada($k, 'terkunci', 'kunci', 'nonaktif', 'abu', 'takbisa', 'disable', 'mati', 'redup') || ($this->ada($k, 'tidak', 'belum') && $this->ada($k, 'bisa', 'muncul', 'aktif', 'klik'));

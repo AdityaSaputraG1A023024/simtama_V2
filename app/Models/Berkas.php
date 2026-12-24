@@ -59,6 +59,10 @@ class Berkas extends Model
     /** Siapa boleh mengunduh berkas privat ini (pengunggah, pengelola, dan pihak terkait pemiliknya). */
     public function bolehDilihat(User $user): bool
     {
+        // Tangkapan layar laporan masalah: hanya pelapor & admin penangan.
+        if ($this->pemilik_type === (new LaporanMasalah)->getMorphClass()) {
+            return $this->diunggah_oleh === $user->id || ($user->hasRole('admin') && $user->can(Izin::KelolaLaporanMasalah->value));
+        }
         if ($this->diunggah_oleh === $user->id || $user->can(Izin::KelolaPengumuman->value) || $user->can(Izin::KelolaMaster->value)) {
             return true;
         }

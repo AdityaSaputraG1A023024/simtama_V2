@@ -116,6 +116,9 @@
                 @endif
                 <a href="{{ route('profile.edit') }}" @class(['navlink !h-8', 'navlink-on' => request()->routeIs('profile.*')])><x-ikon n="user" size="16" />Profil & kata sandi</a>
                 <x-tombol-pasang jenis="menu" />
+                @if (pengaturan('masalah.aktif') && ! request()->routeIs('laporan.masalah'))
+                    <a href="{{ route('laporan.masalah', ['baru' => 1, 'dari' => request()->fullUrl()]) }}" class="navlink !h-8"><x-ikon n="alert" size="16" />Laporkan masalah</a>
+                @endif
                 <form method="POST" action="{{ route('logout') }}">@csrf
                     <button class="navlink !h-8 w-full hover:!text-rose-200"><x-ikon n="logout" size="16" />Keluar</button>
                 </form>

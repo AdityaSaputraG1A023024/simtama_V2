@@ -189,6 +189,16 @@ class Pengaturan
         ],
         'nilai_akhir.durasi' => [[6, 100], [12, 74], [18, 59], [null, 40]],
 
+        // Laporan masalah sistem (pengguna → admin).
+        'masalah.aktif' => true,
+        'masalah.per_hari' => 5, // batas laporan per akun per hari
+        'masalah.tutup_hari' => 7, // selesai / menunggu info tanpa jawaban pelapor → ditutup otomatis
+        'masalah.jenis' => ['Tidak bisa dipakai', 'Tampilan berantakan', 'Lambat', 'Lainnya'],
+
+        // Berita acara: dicetak dari TASTED (sistem kampus, kebijakan kampus) atau dari SIMTAMA.
+        'ba.sumber' => 'tasted',
+        'tasted.catat_nilai' => false, // langkah kedua: nilai juga dicatat staf di TASTED
+
         // Rekap: tanda "perlu perhatian" & "macet".
         'laporan.hari_tanpa_bimbingan' => 60,
         'laporan.bulan_macet' => 6,

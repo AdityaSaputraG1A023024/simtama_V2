@@ -7,6 +7,7 @@ use App\Services\LayananAkademik;
 use App\Services\LayananDrive;
 use App\Services\LayananJadwal;
 use App\Services\LayananJudul;
+use App\Services\LayananLaporanMasalah;
 use App\Services\LayananPengingat;
 use App\Services\LayananReviewJudul;
 use App\Services\LayananUjian;
@@ -29,6 +30,7 @@ Schedule::call(fn () => app(LayananAkademik::class)->ingatkanLewatBatas())->dail
 Schedule::call(fn () => app(LayananUjian::class)->gugurkan())->dailyAt('00:30')->name('ujian:gugurkan')->withoutOverlapping();
 Schedule::call(fn () => app(LayananJadwal::class)->kabariKesediaan())->dailyAt('07:10')->name('jadwal:kesediaan')->withoutOverlapping();
 Schedule::call(fn () => app(LayananJudul::class)->kabariPeriode())->dailyAt('07:05')->name('judul:periode')->withoutOverlapping();
+Schedule::call(fn () => app(LayananLaporanMasalah::class)->tutupOtomatis())->dailyAt('03:10')->name('laporan:tutup')->withoutOverlapping();
 Schedule::call(fn () => app(LayananReviewJudul::class)->pengingat())->dailyAt('07:20')->name('judul:review')->withoutOverlapping();
 Schedule::call(fn () => app(LayananPengingat::class)->kirim())->dailyAt('07:15')->name('pengingat:tenggat')->withoutOverlapping();
 Schedule::call(fn () => AsistenLog::query()->where('created_at', '<', now()->subYear())->delete())->dailyAt('01:10')->name('asisten:pangkas');

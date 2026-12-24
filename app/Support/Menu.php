@@ -6,6 +6,7 @@ use App\Enums\Izin;
 use App\Models\ReviewJudul;
 use App\Models\User;
 use App\Services\LayananAkademik;
+use App\Services\LayananTasted;
 use App\Services\LayananTransisi;
 
 /** Menu sidebar, disaring menurut izin akun. */
@@ -81,6 +82,7 @@ class Menu
                 ['label' => 'Periode judul', 'ikon' => 'calendar', 'route' => 'kelola.periode-judul', 'aktif' => 'kelola.periode-judul', 'izin' => Izin::KelolaUjian],
                 ['label' => 'Seminar & sidang', 'ikon' => 'award', 'route' => 'kelola.ujian', 'aktif' => 'kelola.ujian*', 'izin' => Izin::KelolaUjian],
                 ['label' => 'Penjadwalan seminar', 'ikon' => 'calendar', 'route' => 'kelola.jadwal', 'aktif' => 'kelola.jadwal*', 'izin' => Izin::KelolaUjian],
+                ['label' => 'TASTED', 'ikon' => 'file', 'route' => 'kelola.tasted', 'aktif' => 'kelola.tasted', 'izin' => fn (User $u) => $u->can(Izin::KelolaUjian->value) && LayananTasted::aktif()],
                 ['label' => 'Kesediaan dosen', 'ikon' => 'user-check', 'route' => 'kelola.kesediaan', 'aktif' => 'kelola.kesediaan*', 'izin' => Izin::KelolaUjian],
                 ['label' => 'Kelulusan', 'ikon' => 'graduation', 'route' => 'kelola.kelulusan', 'aktif' => 'kelola.kelulusan', 'izin' => fn (User $u) => $u->can(Izin::KelolaKelulusan->value) || $u->can(Izin::SetujuiSidang->value)],
             ]],
@@ -107,6 +109,7 @@ class Menu
                 ['label' => 'Rekap & laporan', 'ikon' => 'gauge', 'route' => 'laporan', 'aktif' => 'laporan', 'izin' => Izin::LihatLaporan],
             ]],
             ['grup' => 'Admin', 'item' => [
+                ['label' => 'Laporan masalah', 'ikon' => 'alert', 'route' => 'admin.laporan-masalah', 'aktif' => 'admin.laporan-masalah', 'izin' => fn (User $u) => $u->hasRole('admin') && $u->can(Izin::KelolaLaporanMasalah->value)],
                 ['label' => 'Kesehatan sistem', 'ikon' => 'gauge', 'route' => 'admin.kesehatan', 'aktif' => 'admin.kesehatan', 'izin' => fn (User $u) => $u->hasRole('admin')],
                 ['label' => 'Log sistem', 'ikon' => 'clock', 'route' => 'admin.log-sistem', 'aktif' => 'admin.log-sistem', 'izin' => Izin::LihatLogSistem],
                 ['label' => 'Koreksi data', 'ikon' => 'pencil', 'route' => 'admin.koreksi', 'aktif' => 'admin.koreksi', 'izin' => fn (User $u) => $u->hasRole('admin')],

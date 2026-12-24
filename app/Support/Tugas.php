@@ -11,6 +11,7 @@ use App\Models\AkunDrive;
 use App\Models\BimbinganLog;
 use App\Models\Cadangan;
 use App\Models\KomprePendaftaran;
+use App\Models\LaporanMasalah;
 use App\Models\Mahasiswa;
 use App\Models\MinatTawaran;
 use App\Models\PengajuanJudul;
@@ -22,7 +23,9 @@ use App\Models\UjianDosen;
 use App\Models\User;
 use App\Services\LayananAkademik;
 use App\Services\LayananJadwal;
+use App\Services\LayananLaporanMasalah;
 use App\Services\LayananReviewJudul;
+use App\Services\LayananTasted;
 use App\Services\LayananTawaran;
 use App\Services\LayananTransisi;
 use Illuminate\Support\Carbon;
@@ -95,6 +98,9 @@ class Tugas
         if ($user->can(Izin::KelolaUjian->value)) {
             $t[] = ['clipboard', 'Berkas seminar perlu diverifikasi', Ujian::where('status', StatusUjian::Diajukan)->count(), route('kelola.ujian', ['status' => StatusUjian::Diajukan->value, 'periode' => 0])];
             $t[] = ['calendar', 'Seminar siap dijadwalkan', Ujian::where('status', StatusUjian::PengujiDitetapkan)->whereNull('draf_mulai')->count(), route('kelola.jadwal')];
+            if (LayananTasted::aktif()) {
+                $t[] = ['file', 'Seminar perlu dicatat/diperbarui di TASTED', LayananTasted::jumlahTugas(), route('kelola.tasted', ['tab' => LayananTasted::query('perlu')->exists() ? 'perlu' : 'belum'])];
+            }
             $t[] = ['users', 'Seminar hari ini', Ujian::where('status', StatusUjian::Dijadwalkan)->whereDate('jadwal_mulai', today())->count(), route('kelola.ujian', ['status' => StatusUjian::Dijadwalkan->value, 'periode' => 0])];
         }
         if ($user->can(Izin::PutuskanJudul->value)) {
@@ -126,6 +132,12 @@ class Tugas
             $t[] = ['award', 'Jadwal menguji Kompre mendatang', KomprePendaftaran::where('penguji_id', $dosen->id)->where('jadwal', '>=', now())->count(), route('dosen.kompre')];
         }
 
+        if (LaporanMasalah::query()->where('user_id', $user->id)->exists()) {
+            $t[] = ['alert', 'Laporan masalah menunggu jawaban Anda', LayananLaporanMasalah::jumlahPerluPelapor($user), route('laporan.masalah')];
+        }
+        if ($user->hasRole('admin') && $user->can(Izin::KelolaLaporanMasalah->value)) {
+            $t[] = ['alert', 'Laporan masalah sistem', LayananLaporanMasalah::jumlahPerluAdmin(), route('admin.laporan-masalah')];
+        }
         if ($user->hasRole('admin') && ($n = self::masalahSistem()) > 0) {
             $t[] = ['gauge', 'Kesehatan sistem perlu dicek', $n, route('admin.kesehatan')];
         }

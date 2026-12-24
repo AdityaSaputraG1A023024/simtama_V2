@@ -486,6 +486,9 @@ class LayananUjian
                     ], route('dosen.kesediaan'), 'award'));
                 }
             }
+            if ($u->tasted_at && ($lama['ketua'] ?? null) !== $ketua->id || $u->tasted_at && ($lama['anggota'] ?? null) !== $anggota->id) {
+                LayananTasted::tandaiUbah($u, 'penguji berubah');
+            }
             if ($u->status === StatusUjian::Terverifikasi) {
                 $u->update(['status' => StatusUjian::PengujiDitetapkan]);
                 $this->kabariPeran(Peran::Staf, 'Seminar siap dijadwalkan', "{$u->skripsi->mahasiswa->nama}: penguji sudah ditetapkan.", route('kelola.ujian', ['periode' => $u->periode_id]));

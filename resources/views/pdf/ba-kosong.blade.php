@@ -40,7 +40,7 @@
 </style>
 </head>
 <body>
-@foreach (array_merge(['ba'], $dosen->keys()->all()) as $halaman)
+@foreach (array_merge(($denganBa ?? true) ? ['ba'] : [], $dosen->keys()->all()) as $halaman)
     @if (! $loop->first)<div class="pisah"></div>@endif
     @include('pdf.partials.kop')
 
