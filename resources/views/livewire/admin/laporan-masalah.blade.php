@@ -72,7 +72,7 @@
                 @if ($d->lampiran)
                     <div class="flex flex-wrap gap-2 mt-2">
                         @foreach ($d->berkasLampiran() as $b)
-                            <a href="{{ route('berkas.show', [$b, 'lihat' => 1]) }}" target="_blank"><img src="{{ route('berkas.show', [$b, 'lihat' => 1]) }}" alt="Tangkapan layar" class="h-24 w-36 object-cover rounded-lg ring-1 ring-slate-200 hover:ring-navy-300"></a>
+                            <a href="{{ route('berkas.show', [$b, 'lihat' => 1]) }}" target="_blank"><img src="{{ route('berkas.show', [$b, 'tampil' => 1]) }}" alt="Tangkapan layar" class="h-24 w-36 object-cover rounded-lg ring-1 ring-slate-200 hover:ring-navy-300"></a>
                         @endforeach
                     </div>
                 @endif
