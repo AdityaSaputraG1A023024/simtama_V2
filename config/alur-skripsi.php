@@ -4,11 +4,11 @@
 return [
     'bersama' => [
         ['Rekomendasi Dosen PA dan KRS Skripsi', 'Ambil MK TIF-4001 Skripsi (6 SKS) setelah mendapat rekomendasi Dosen PA.'],
-        ['Ujian Komprehensif', 'Minimal 120 SKS, tanpa nilai D/E. Daftar akhir bulan. Lulus jika nilai akhir minimal 70. MK terpisah, boleh bersamaan dengan Skripsi.'],
         ['Pengajuan judul', 'Ajukan judul ke Koordinator Skripsi sesuai KBK dan visi misi prodi.'],
         ['Penetapan pembimbing', 'Koordinator Skripsi menetapkan Pembimbing Utama dan Pendamping. Mahasiswa boleh mengusulkan dosen yang memenuhi syarat.'],
         ['Bimbingan', 'Catat log bimbingan di sistem, minimal 10 kali per tahap, disetujui pembimbing.'],
         ['Seminar Proposal', 'Minimal 132 SKS. Daftar awal bulan, minimal 15 audiens. Jalur Publikasi melampirkan surat komitmen publikasi.'],
+        ['Ujian Komprehensif (dapat diambil terpisah)', 'Dapat diambil kapan saja, tidak wajib sebelum mengajukan judul, Sempro, atau Semhas. Harus lulus sebelum mendaftar Sidang. Minimal 120 SKS, tanpa nilai D/E, dan nilai akhir minimal 70.'],
     ],
     'jalur' => [
         'reguler' => [

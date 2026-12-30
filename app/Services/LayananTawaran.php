@@ -19,7 +19,7 @@ use Illuminate\Validation\ValidationException;
  * Status: draf → menunggu (ACC Koordinator Skripsi) → tayang / dikembalikan (catatan) → diperbaiki → menunggu lagi.
  * Setelah tayang, ubah kuota/deskripsi/syarat langsung berlaku; ubah judul/KBK kembali menunggu ACC (disembunyikan,
  * minat yang ada tetap). Tawaran milik Koordinator Skripsi sendiri juga lewat ACC (di-ACC dirinya, tercatat di log).
- * Semua mahasiswa bisa melihat yang tayang; yang bisa menyatakan minat hanya yang sudah lulus Kompre dan memenuhi
+ * Semua mahasiswa bisa melihat yang tayang; yang bisa menyatakan minat memenuhi
  * syarat KBK tawaran itu, maksimal pengaturan tawaran.maks_minat minat aktif. Tawaran penuh tetap tampil, tombol
  * "Berminat" nonaktif. Mahasiswa terpilih mengajukan judul biasa (usulan PU = dosen penawar).
  */
@@ -128,19 +128,14 @@ class LayananTawaran
     public function hambatanMinat(Mahasiswa $m, TawaranJudul $t): array
     {
         $alasan = [];
-        if (! $m->lulusKompre()) {
-            return ['Belum lulus Ujian Komprehensif.'];
-        }
         if ($m->skripsiAktif()->exists()) {
             return ['Anda sudah punya judul skripsi aktif.'];
         }
         if ($m->minatTawaran()->where('status', 'dipilih')->exists()) {
-            return ['Anda sudah terpilih di tawaran lain. Ajukan judulnya di Skripsi saya.'];
+            return ['Anda sudah terpilih di tawaran lain. Ajukan judulnya melalui menu Pengajuan judul.'];
         }
         foreach ($this->judul->hambatan($m, periode: false, kbk: false) as $h) {
-            if ($h !== 'Belum lulus Ujian Komprehensif.') {
-                $alasan[] = $h;
-            }
+            $alasan[] = $h;
         }
         if ($a = app(SyaratKbk::class)->alasan($m, $t->kbk)) {
             $alasan[] = "Belum memenuhi syarat KBK {$t->kbk}: {$a}.";
@@ -204,7 +199,7 @@ class LayananTawaran
             return $sisa;
         });
 
-        $m->user?->notify(new Pemberitahuan('Anda terpilih', "{$d->nama_lengkap} memilih Anda untuk \"{$t->judul}\". Ajukan judulnya di Skripsi saya.", route('mahasiswa.skripsi', ['dariTawaran' => $t->id]), 'check-circle'));
+        $m->user?->notify(new Pemberitahuan('Anda terpilih', "{$d->nama_lengkap} memilih Anda untuk \"{$t->judul}\". Ajukan judulnya melalui menu Pengajuan judul.", route('mahasiswa.skripsi', ['dariTawaran' => $t->id]), 'check-circle'));
         foreach ($tertolak as $x) {
             $x->mahasiswa->user?->notify(new Pemberitahuan('Tawaran judul penuh', "Kuota \"{$t->judul}\" sudah terisi. Silakan pilih tawaran lain atau ajukan judul sendiri.", route('mahasiswa.tawaran'), 'info'));
         }

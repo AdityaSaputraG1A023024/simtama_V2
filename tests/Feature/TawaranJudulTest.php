@@ -20,7 +20,7 @@ use Livewire\Livewire;
 use Tests\Feature\Concerns\AlurSkripsi;
 use Tests\TestCase;
 
-/** Judul tawaran dosen: buat, lihat, minat (lulus Kompre, maks 3), pilih, penuh tetap tampil, ajukan judul terisi. */
+/** Judul tawaran dosen: buat, lihat, minat tanpa syarat Kompre, pilih, penuh tetap tampil, ajukan judul terisi. */
 class TawaranJudulTest extends TestCase
 {
     use AlurSkripsi, RefreshDatabase;
@@ -59,9 +59,10 @@ class TawaranJudulTest extends TestCase
         $b = $this->mhs('G1A022202');
         $belum = $this->mhs('G1A022203', false);
 
-        // Belum lulus Kompre bisa melihat, tombol Berminat nonaktif.
-        Livewire::actingAs($belum->user)->test(TawaranJudul::class)->assertSee('Deteksi hoaks')->assertSee('Belum lulus Ujian Komprehensif.');
-        $this->assertSame(['Belum lulus Ujian Komprehensif.'], app(LayananTawaran::class)->hambatanMinat($belum, $t));
+        // Belum lulus Kompre tetap bisa menyatakan minat.
+        $this->assertSame([], app(LayananTawaran::class)->hambatanMinat($belum, $t));
+        Livewire::actingAs($belum->user)->test(TawaranJudul::class)->assertSee('Deteksi hoaks')->assertDontSee('Belum lulus Ujian Komprehensif.')
+            ->call('buka', $t->id)->set('alasanMinat', 'Saya tertarik meneliti klasifikasi hoaks berbahasa Indonesia.')->call('kirimMinat')->assertHasNoErrors();
 
         Livewire::actingAs($a->user)->test(TawaranJudul::class)->call('buka', $t->id)->set('alasanMinat', 'pendek')->call('kirimMinat')->assertHasErrors('alasanMinat')
             ->set('alasanMinat', 'Pernah membuat klasifikasi teks untuk tugas besar.')->call('kirimMinat')->assertHasNoErrors();

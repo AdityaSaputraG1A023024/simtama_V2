@@ -9,7 +9,7 @@ use Livewire\Attributes\Title;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
-/** Mahasiswa: daftar judul tawaran dosen. Semua bisa melihat; minat hanya bila lulus Kompre & kuota belum penuh. */
+/** Mahasiswa: daftar judul tawaran dosen. Minat tidak mensyaratkan lulus Kompre. */
 #[Title('Judul tawaran dosen')]
 class TawaranJudul extends Component
 {

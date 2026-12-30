@@ -16,8 +16,9 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('persetujuan', function (Blueprint $table) {
-            $table->string('peran', 6)->comment('pu|pp|koord')->change();
-        });
+        // Jangan perkecil kolom: data baru dapat berisi `kaprodi` (7 karakter),
+        // sehingga MySQL memotong nilai dan menggagalkan rollback. Lebar 12
+        // tetap kompatibel dengan kode lama. Pada migrate:refresh tabel akan
+        // dihapus oleh migration pembuat tabel setelah migration ini di-rollback.
     }
 };

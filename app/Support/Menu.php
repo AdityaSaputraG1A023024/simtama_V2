@@ -29,20 +29,20 @@ class Menu
             ['grup' => 'Utama', 'item' => [
                 ['label' => 'Beranda', 'ikon' => 'home', 'route' => 'dashboard', 'aktif' => 'dashboard', 'izin' => null],
             ]],
-            // Mahasiswa, urut tahap.
+            // Mahasiswa. Judul dan Kompre dapat diproses terpisah; Kompre wajib sebelum Sidang.
             ['grup' => 'Persiapan', 'item' => [
                 ['label' => 'Riwayat skripsi (transisi)', 'ikon' => 'switch', 'route' => 'mahasiswa.transisi', 'aktif' => 'mahasiswa.transisi', 'izin' => $riwayat],
                 ['label' => 'Data akademik', 'ikon' => 'graduation', 'route' => 'mahasiswa.akademik', 'aktif' => 'mahasiswa.akademik', 'izin' => $akademik],
-                ['label' => 'Ujian Kompre', 'ikon' => 'clipboard', 'route' => 'mahasiswa.kompre', 'aktif' => 'mahasiswa.kompre', 'izin' => $mhs],
             ]],
-            ['grup' => 'Judul & bimbingan', 'item' => [
-                ['label' => 'Skripsi saya', 'ikon' => 'book', 'route' => 'mahasiswa.skripsi', 'aktif' => 'mahasiswa.skripsi', 'izin' => $mhs],
+            ['grup' => 'Pengajuan judul & bimbingan', 'item' => [
+                ['label' => 'Pengajuan judul', 'ikon' => 'send', 'route' => 'mahasiswa.skripsi', 'aktif' => 'mahasiswa.skripsi', 'izin' => $mhs],
                 ['label' => 'Judul tawaran dosen', 'ikon' => 'sparkles', 'route' => 'mahasiswa.tawaran', 'aktif' => 'mahasiswa.tawaran', 'izin' => fn (User $u) => $mhs($u) && ! $punyaSkripsi($u)],
                 ['label' => 'Bimbingan', 'ikon' => 'layers', 'route' => 'mahasiswa.bimbingan', 'aktif' => 'mahasiswa.bimbingan', 'izin' => $punyaSkripsi],
                 ['label' => 'Dosen & jadwal', 'ikon' => 'users', 'route' => 'mahasiswa.dosen', 'aktif' => 'mahasiswa.dosen', 'izin' => $mhs],
             ]],
             ['grup' => 'Seminar & sidang', 'item' => [
                 ['label' => 'Seminar & sidang', 'ikon' => 'award', 'route' => 'mahasiswa.ujian', 'aktif' => 'mahasiswa.ujian', 'izin' => $punyaSkripsi],
+                ['label' => 'Ujian Kompre (syarat Sidang)', 'ikon' => 'clipboard', 'route' => 'mahasiswa.kompre', 'aktif' => 'mahasiswa.kompre', 'izin' => $mhs],
                 ['label' => 'Artikel & LoA', 'ikon' => 'file', 'route' => 'mahasiswa.artikel', 'aktif' => 'mahasiswa.artikel', 'izin' => $publikasi],
             ]],
             // Dosen.

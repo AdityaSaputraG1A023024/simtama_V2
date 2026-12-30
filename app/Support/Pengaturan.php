@@ -45,7 +45,6 @@ class Pengaturan
         'kompre.sks_min' => 120,
         'kompre.ipk_min' => 2.75,
         'kompre.nilai_lulus' => 70,
-        'judul.wajib_lulus_kompre' => true,
         // Data akademik: PA diberi n hari kerja dosen sebelum Koord. Skripsi/Koord. Prodi/staf/admin boleh mengesahkan.
         'akademik.batas_pa_hari' => 3,
         // Pengingat tenggat (batas revisi, batas Semhas/Sidang): hari sebelum batas. Kosong = mati.
@@ -112,7 +111,7 @@ class Pengaturan
         // Syarat memilih KBK: lulus minimal n MK pilihan ber-KBK itu dengan nilai minimal huruf ini (0 = tanpa syarat).
         'kbk.min_mk' => 3,
         'kbk.nilai_min' => 'C',
-        // Syarat tombol "Ajukan judul" (selain lulus Kompre): data akademik sah, SKS minimal (0 = tanpa syarat).
+        // Syarat tombol "Ajukan judul": data akademik sah, SKS minimal (0 = tanpa syarat).
         'judul.wajib_akademik_sah' => true,
         'judul.sks_min' => 0,
         'judul.wajib_draf_proposal' => true,

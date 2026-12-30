@@ -18,8 +18,8 @@ class Tur
         'awal.mahasiswa' => ['judul' => 'Pengenalan SIMTAMA untuk mahasiswa', 'langkah' => [
             [null, 'Selamat datang di SIMTAMA', 'Tur singkat ini menunjukkan bagian penting. Kamu bisa mengulanginya kapan saja dari tombol ? di kanan atas.'],
             ['[data-tur="langkah"]', 'Langkah berikutnya', 'Kartu ini selalu memberi tahu apa yang perlu kamu lakukan sekarang, dihitung dari datamu sendiri.'],
-            ['[data-tur="menu:mahasiswa.kompre"]', 'Ujian Kompre', 'Semua dimulai dari sini: daftar Kompre saat periode akhir bulan dibuka.'],
-            ['[data-tur="menu:mahasiswa.skripsi"]', 'Skripsi saya', 'Ajukan judul dan usulan pembimbing setelah lulus Kompre. Ganti judul atau pindah jalur juga di sini.'],
+            ['[data-tur="menu:mahasiswa.skripsi"]', 'Pengajuan judul', 'Ajukan judul dan usulan pembimbing tanpa menunggu lulus Kompre. Ganti judul atau pindah jalur juga di sini.'],
+            ['[data-tur="menu:mahasiswa.kompre"]', 'Ujian Kompre', 'Kompre dapat diambil terpisah. Kelulusan Kompre wajib sebelum mendaftar Sidang.'],
             ['[data-tur="menu:mahasiswa.bimbingan"]', 'Bimbingan', 'Catat setiap bimbingan, lalu minta ACC pembimbing setelah log cukup.'],
             ['[data-tur="menu:mahasiswa.ujian"]', 'Seminar & sidang', 'Daftar Sempro, Semhas, atau Sidang di awal bulan, lihat jadwal, dan unggah revisi.'],
             ['[data-tur="lonceng"]', 'Notifikasi', 'Setiap persetujuan, penolakan, dan jadwal baru muncul di sini.'],
@@ -85,8 +85,8 @@ class Tur
             ['[data-tur="tugas"]', 'Perlu tindakan', 'Hal yang menunggu tindakan Anda.'],
             ['[data-tur="bantuan"]', 'Bantuan', 'Panduan halaman, peta alur, dan Pusat Panduan.'],
         ]],
-        'hal.mahasiswa.skripsi' => ['judul' => 'Skripsi saya', 'langkah' => [
-            ['[data-tur="judul"]', 'Skripsi saya', 'Ajukan judul, lihat pembimbing, dan ajukan perubahan judul atau jalur.'],
+        'hal.mahasiswa.skripsi' => ['judul' => 'Pengajuan judul & pembimbing', 'langkah' => [
+            ['[data-tur="judul"]', 'Pengajuan judul', 'Ajukan judul dan usulan pembimbing tanpa menunggu lulus Kompre. Lihat status, pembimbing, dan ajukan perubahan judul atau jalur di sini.'],
             ['teks:Kirim ke Koordinator Skripsi', 'Kirim pengajuan', 'Isi judul, ringkasan, KBK, dan usulan PU/PP, lalu kirim ke Koordinator Skripsi.'],
             ['teks:Riwayat pengajuan', 'Riwayat pengajuan', 'Status setiap pengajuan judul dan catatan dari Koordinator Skripsi.'],
             ['teks:Perubahan judul & jalur', 'Perubahan judul & jalur', 'Ganti judul (Lamp. 24) atau pindah jalur reguler/publikasi lewat persetujuan PU, PP, dan Koordinator Skripsi.'],

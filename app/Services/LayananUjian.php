@@ -112,10 +112,9 @@ class LayananUjian
         $sks = (int) $this->pengaturan->get($jenis->value.'.sks_min');
         $bimbingan = app(LayananBimbingan::class);
         $cek = [];
-        // Kompre: sebelum Sempro; mahasiswa transisi (skripsi sudah berjalan sebelum aturan ini) cukup sebelum Sidang.
-        $transisi = $s->isTransisi();
-        if ($jenis === JenisUjian::Sidang || ($jenis === JenisUjian::Sempro && ! $transisi)) {
-            $cek[] = [$transisi ? 'Lulus Ujian Komprehensif (mahasiswa transisi)' : 'Lulus Ujian Komprehensif', $m->lulusKompre(), null];
+        // Kompre adalah syarat pendaftaran Sidang; tidak menghalangi judul, Sempro, atau Semhas.
+        if ($jenis === JenisUjian::Sidang) {
+            $cek[] = ['Lulus Ujian Komprehensif', $m->lulusKompre(), null];
         }
         if ($akademik = app(LayananAkademik::class)->cek($m)) {
             $cek[] = $akademik;

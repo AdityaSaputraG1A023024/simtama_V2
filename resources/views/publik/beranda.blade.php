@@ -217,7 +217,7 @@
 
         {{-- ================= TAWARAN JUDUL ================= --}}
         <section id="tawaran" class="scroll-mt-28 pt-12 md:pt-16 bd-muncul" aria-labelledby="hTawaran">
-            @include('publik.partials.kepala-bagian', ['no' => '03', 'eyebrow' => 'Dari dosen', 'id' => 'hTawaran', 'judul' => 'Judul tawaran dosen', 'sub' => 'Masuk ke SIMTAMA untuk menyatakan minat. Minat bisa dikirim setelah lulus Kompre.'])
+            @include('publik.partials.kepala-bagian', ['no' => '03', 'eyebrow' => 'Dari dosen', 'id' => 'hTawaran', 'judul' => 'Judul tawaran dosen', 'sub' => 'Masuk ke SIMTAMA untuk menyatakan minat. Kompre tidak menjadi syarat untuk mengajukan judul.'])
             @if ($tawaran->isNotEmpty())
                 <div class="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
                     @foreach ($tawaran as $t)

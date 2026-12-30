@@ -182,8 +182,8 @@ class RiwayatTransisiTest extends TestCase
             $l->putuskanRevisi($d, true, null);
         }
         $this->assertSame(TahapSkripsi::Sidang, $s->fresh()->tahap);
-        // Kompre belum lulus: syarat Sidang untuk mahasiswa transisi.
-        $this->assertContains('Belum terpenuhi: Lulus Ujian Komprehensif (mahasiswa transisi).', $l->hambatan($m->fresh(), JenisUjian::Sidang, null));
+        // Kompre belum lulus: syarat Sidang untuk semua mahasiswa.
+        $this->assertContains('Belum terpenuhi: Lulus Ujian Komprehensif.', $l->hambatan($m->fresh(), JenisUjian::Sidang, null));
         // Kompre tidak diblokir tahap skripsi (hanya periode & syarat SKS).
         $periode = Periode::untuk('kompre', (int) now()->year, (int) now()->month);
         $this->assertSame([], array_values(array_filter(app(LayananKompre::class)->hambatan($m->fresh(), $periode), fn ($h) => ! str_contains($h, 'ditutup'))));

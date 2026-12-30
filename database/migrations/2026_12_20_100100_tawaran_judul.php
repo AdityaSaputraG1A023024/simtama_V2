@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 /**
  * Judul tawaran dosen: dosen (memenuhi syarat PU & kuota tersedia) menawarkan judul/topik,
- * mahasiswa lulus Kompre menyatakan minat (maks 3 aktif), dosen memilih; mahasiswa terpilih
+ * mahasiswa menyatakan minat (maks 3 aktif), dosen memilih; mahasiswa terpilih
  * mengajukan judul seperti biasa dengan usulan PU = dosen penawar.
  */
 return new class extends Migration

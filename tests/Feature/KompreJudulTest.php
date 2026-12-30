@@ -218,11 +218,8 @@ class KompreJudulTest extends TestCase
         $pp = $this->dosen(['jabatan' => 'aa']);
         $m = $this->mahasiswa();
 
-        // belum lulus Kompre -> tidak bisa
+        // Pengajuan judul bisa dilakukan tanpa lulus Kompre.
         $this->actingAs($m->user);
-        Livewire::test(MhsSkripsi::class)->call('buka')->assertStatus(422);
-
-        $this->lulusKompre($m);
         Livewire::test(MhsSkripsi::class)->call('buka')
             ->set('judul', 'Sistem rekomendasi topik skripsi')->set('ringkasan', str_repeat('Latar belakang dan metode. ', 3))
             ->set('kbk', 'Rekayasa Perangkat Lunak')->set('usul_pu_id', $pp->id)

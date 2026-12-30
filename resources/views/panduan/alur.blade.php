@@ -18,7 +18,7 @@
                 @php
                     $i = array_search($t['kunci'], $urut, true);
                     $sini = $posisi === $t['kunci'];
-                    $lewat = $iPosisi !== null && $i < $iPosisi;
+                    $lewat = $i !== false && $iPosisi !== null && $i < $iPosisi;
                 @endphp
                 <li x-show="@js($t['jalur']) === 'semua' || @js($t['jalur']) === jalur" class="relative pl-12 pb-3 last:pb-0">
                     <span class="absolute left-[19px] top-10 bottom-0 w-0.5 {{ $lewat ? 'bg-navy' : 'bg-slate-200' }}" aria-hidden="true"></span>

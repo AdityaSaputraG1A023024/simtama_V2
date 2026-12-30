@@ -5,7 +5,6 @@ namespace App\Services;
 use App\Enums\HasilUjian;
 use App\Enums\JenisUjian;
 use App\Enums\StatusJudul;
-use App\Enums\StatusKompre;
 use App\Enums\StatusUjian;
 use App\Enums\TahapSkripsi;
 use App\Models\Mahasiswa;
@@ -21,7 +20,7 @@ use Carbon\CarbonInterface;
 class LangkahBerikutnya
 {
     /** Urutan tahap pada peta alur. */
-    public const POSISI = ['kompre', 'judul', 'proposal', 'sempro', 'penelitian', 'semhas', 'artikel', 'sidang', 'akhir', 'lulus'];
+    public const POSISI = ['judul', 'proposal', 'sempro', 'penelitian', 'semhas', 'artikel', 'sidang', 'akhir', 'lulus'];
 
     public function __construct(
         protected LayananKompre $kompre,
@@ -49,7 +48,7 @@ class LangkahBerikutnya
 
         $s = $m->skripsiAktif;
         if (! $s) {
-            return $m->lulusKompre() ? $this->tahapJudul($m) : $this->tahapKompre($m);
+            return $this->tahapJudul($m);
         }
 
         return match ($s->tahap) {
@@ -89,30 +88,6 @@ class LangkahBerikutnya
         };
     }
 
-    protected function tahapKompre(Mahasiswa $m): array
-    {
-        $k = $m->kompre()->berjalan()->with('periode')->latest('id')->first();
-        if ($k) {
-            return match ($k->status) {
-                StatusKompre::Diajukan => $this->hasil('kompre', 'tunggu', 'Pendaftaran Kompre menunggu Dosen PA', 'Dosen PA perlu menyetujui pendaftaranmu.', ['Lihat pendaftaran', route('mahasiswa.kompre')]),
-                StatusKompre::DisetujuiPa => $this->hasil('kompre', 'tunggu', 'Berkas Kompre sedang diperiksa staf', 'Setelah valid, kamu ditetapkan sebagai peserta.', ['Lihat pendaftaran', route('mahasiswa.kompre')]),
-                StatusKompre::Perbaikan => $this->hasil('kompre', 'aksi', 'Perbaiki pendaftaran Kompre', 'Pendaftaranmu dikembalikan. Baca catatannya lalu kirim ulang.', ['Perbaiki', route('mahasiswa.kompre')]),
-                default => $this->hasil('kompre', 'tunggu', $k->jadwal ? 'Kompre '.$this->tanggal($k->jadwal) : 'Kamu peserta Kompre',
-                    $k->jadwal ? 'Datang tepat waktu'.($k->ruang ? " di {$k->ruang}" : '').'.' : 'Jadwal dan penguji akan diumumkan.', ['Lihat jadwal', route('mahasiswa.kompre')]),
-            };
-        }
-        if ($this->akademik->berlaku($m) && ($h = $this->akademik->hambatan($m))) {
-            $menunggu = (bool) $this->akademik->menunggu($m);
-
-            return $this->hasil('kompre', $menunggu ? 'tunggu' : 'aksi', $menunggu ? 'Data akademik menunggu pengesahan Dosen PA' : 'Isi data akademik',
-                $menunggu ? 'Setelah disahkan kamu bisa mendaftar Kompre.' : 'SKS, IPK, dan transkrip yang disahkan Dosen PA dibutuhkan sebelum mendaftar Kompre.',
-                ['Data akademik', route('mahasiswa.akademik')], $menunggu ? [] : $h, 'mengisi-data-akademik');
-        }
-
-        return $this->bukaAtauTunggu('kompre', 'Ujian Kompre', $this->kompre->hambatan($m, $buka = Periode::kompreDibuka()), $buka, Periode::kompreBerikutnya(),
-            'Pendaftaran Kompre sedang ditutup.', ['Daftar Kompre', route('mahasiswa.kompre')], 'mendaftar-ujian-komprehensif');
-    }
-
     protected function tahapJudul(Mahasiswa $m): array
     {
         $p = $m->pengajuanJudul()->latest('id')->first();
@@ -128,8 +103,8 @@ class LangkahBerikutnya
         $h = $this->judul->hambatan($m);
 
         return $h
-            ? $this->hasil('judul', 'terkunci', 'Ajukan judul skripsi', 'Pengajuan judul belum bisa dilakukan.', ['Skripsi saya', route('mahasiswa.skripsi')], $h, 'mengajukan-judul-dan-pembimbing')
-            : $this->hasil('judul', 'aksi', 'Ajukan judul skripsi', 'Kamu sudah lulus Kompre. Ajukan judul dan usulan PU/PP, atau pilih judul tawaran dosen.', ['Ajukan judul', route('mahasiswa.skripsi')], [], 'mengajukan-judul-dan-pembimbing');
+            ? $this->hasil('judul', 'terkunci', 'Ajukan judul skripsi', 'Pengajuan judul belum bisa dilakukan.', ['Pengajuan judul', route('mahasiswa.skripsi')], $h, 'mengajukan-judul-dan-pembimbing')
+            : $this->hasil('judul', 'aksi', 'Ajukan judul skripsi', 'Ajukan judul dan usulan PU/PP, atau pilih judul tawaran dosen. Kompre dapat diambil terpisah dan wajib lulus sebelum mendaftar Sidang.', ['Ajukan judul', route('mahasiswa.skripsi')], [], 'mengajukan-judul-dan-pembimbing');
     }
 
     protected function tahapSkripsi(Mahasiswa $m, Skripsi $s): array

@@ -87,7 +87,7 @@ class AsistenSimtama
         [['loa', 'artikel', 'jurnal'], 'Artikel & LoA', 'mahasiswa.artikel'],
         [['transkrip', 'ipk', 'sks', 'akademik'], 'Data akademik', 'mahasiswa.akademik'],
         [['log', 'bimbing', 'kartu'], 'Bimbingan', 'mahasiswa.bimbingan'],
-        [['judul', 'proposal', 'skripsi'], 'Skripsi & judul', 'mahasiswa.skripsi'],
+        [['judul', 'proposal', 'skripsi'], 'Pengajuan judul', 'mahasiswa.skripsi'],
         [['tawar'], 'Judul tawaran', 'mahasiswa.tawaran'],
         [['kompre', 'komprehensif'], 'Kompre', 'mahasiswa.kompre'],
         [['revisi', 'berkas', 'sempro', 'semhas', 'sidang', 'seminar', 'naskah'], 'Seminar & sidang', 'mahasiswa.ujian'],
@@ -356,8 +356,8 @@ class AsistenSimtama
             $baris[] = $ipk < $minIpk ? 'IPK minimal '.number_format($minIpk, 2).', IPK '.number_format($ipk, 2).' belum memenuhi.' : 'IPK '.number_format($ipk, 2).' memenuhi (min. '.number_format($minIpk, 2).').';
         }
         $lanjut = match ($kunci) {
-            'kompre.sks_min' => 'Syarat lain: tidak ada nilai D/E. Kompre didaftarkan tiap akhir bulan; setelah lulus Kompre kamu bisa mengajukan judul.',
-            'sempro.sks_min' => 'Syarat lain: lulus Kompre, minimal '.pengaturan('bimbingan.min_log').' log bimbingan disetujui, ACC proposal, dan berkas lengkap.',
+            'kompre.sks_min' => 'Syarat lain: tidak ada nilai D/E. Kompre didaftarkan tiap akhir bulan. Kompre tidak wajib sebelum pengajuan judul, Sempro, atau Semhas, tetapi wajib lulus sebelum mendaftar Sidang.',
+            'sempro.sks_min' => 'Syarat lain: minimal '.pengaturan('bimbingan.min_log').' log bimbingan disetujui, ACC proposal, dan berkas lengkap. Kompre bukan syarat Sempro; Kompre wajib lulus sebelum Sidang.',
             'semhas.sks_min' => 'Syarat lain: revisi Sempro selesai, rekomendasi PU & PP, dan berkas lengkap.',
             default => 'Syarat lain: TOEFL ≥ '.pengaturan('sidang.toefl_min').', Turnitin ≤ '.pengaturan('sidang.turnitin_maks').'%, rekomendasi pembimbing, dan berkas lengkap.',
         };
@@ -654,7 +654,7 @@ class AsistenSimtama
         // "aku kurang apa untuk sempro" / "syarat saya" / "bisa daftar belum"
         if (($this->ada($k, 'kurang', 'belum', 'bisa', 'boleh') || ($saya && $this->ada($k, 'syarat'))) && ($jenis || $this->ada($k, 'daftar', 'ujian', 'seminar', 'syarat'))) {
             if (! $s) {
-                return ['teks' => "Kamu belum punya skripsi aktif. Langkah berikutnya: lulus Kompre, lalu ajukan judul dan usulan pembimbing.\nStatus Kompre: ".($m->lulusKompre() ? 'sudah lulus ✓' : 'belum lulus ✗'),
+                return ['teks' => "Kamu belum punya skripsi aktif. Kamu dapat mengajukan judul dan usulan pembimbing tanpa menunggu lulus Kompre. Kompre wajib lulus sebelum mendaftar Sidang.\nStatus Kompre: ".($m->lulusKompre() ? 'sudah lulus ✓' : 'belum lulus ✗'),
                     'tautan' => [$this->rute('Ajukan judul', 'mahasiswa.skripsi'), $this->rute('Kompre', 'mahasiswa.kompre')]];
             }
             $jenis ??= $this->ujian->jenisUntuk($s);
@@ -684,12 +684,12 @@ class AsistenSimtama
         // Tahap skripsi
         if ($this->ada($k, 'tahap', 'posisi', 'progres', 'progress', 'status') && ! $this->ada($k, 'kompre')) {
             if (! $s) {
-                return ['teks' => 'kamu belum punya skripsi aktif. Status Kompre: '.($m->lulusKompre() ? 'sudah lulus.' : 'belum lulus.'), 'tautan' => [$this->rute('Skripsi & judul', 'mahasiswa.skripsi')]];
+                return ['teks' => 'kamu belum punya skripsi aktif. Kamu dapat mengajukan judul tanpa menunggu Kompre; Kompre wajib lulus sebelum Sidang. Status Kompre: '.($m->lulusKompre() ? 'sudah lulus.' : 'belum lulus.'), 'tautan' => [$this->rute('Pengajuan judul', 'mahasiswa.skripsi')]];
             }
             $pb = $s->pembimbingAktif()->with('dosen')->get()->map(fn ($p) => strtoupper($p->peran).': '.$p->dosen->nama_lengkap)->implode("\n");
 
             return ['teks' => "Judul: {$s->judul}\nJalur: {$s->jalur->label()}\nTahap sekarang: {$s->tahap->label()}\n{$pb}\nBerikutnya: ".$this->ujian->jenisUntuk($s)->label().'.',
-                'tautan' => [$this->rute('Skripsi & judul', 'mahasiswa.skripsi'), $this->rute('Seminar & sidang', 'mahasiswa.ujian')]];
+                'tautan' => [$this->rute('Pengajuan judul', 'mahasiswa.skripsi'), $this->rute('Seminar & sidang', 'mahasiswa.ujian')]];
         }
 
         // Pembimbing & jadwal bimbingan

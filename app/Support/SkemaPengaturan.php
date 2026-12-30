@@ -52,7 +52,6 @@ class SkemaPengaturan
             [
                 'kunci' => 'judul', 'judul' => 'Pengajuan judul & bimbingan', 'ikon' => 'send',
                 'isian' => [
-                    ['judul.wajib_lulus_kompre', 'Pengajuan judul wajib sudah lulus Kompre', 'ya_tidak'],
                     ['judul.wajib_akademik_sah', 'Pengajuan judul wajib data akademik sudah disahkan', 'ya_tidak'],
                     ['judul.sks_min', 'SKS minimal untuk mengajukan judul', 'angka', 'min' => 0, 'max' => 200, 'bantuan' => 'Isi 0 bila tidak ada syarat SKS.'],
                     ['bimbingan.min_log', 'Log bimbingan disetujui per fase', 'angka', 'min' => 1, 'max' => 50],

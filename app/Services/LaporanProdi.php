@@ -229,12 +229,20 @@ class LaporanProdi
         })->all();
     }
 
-    /** Mahasiswa transisi (Kompre sebelum Sidang) yang belum lulus Kompre. @return Collection<int, Skripsi> */
+    /** Mahasiswa transisi yang belum lulus Kompre (rekap data migrasi). @return Collection<int, Skripsi> */
     public function transisiBelumKompre(): Collection
     {
         return $this->berjalan()->load(['mahasiswa.kompre' => fn ($q) => $q->where('status', 'lulus'), 'pembimbingAktif.dosen'])
             ->filter(fn (Skripsi $s) => $s->isTransisi() && $s->mahasiswa->kompre->isEmpty())
             ->sortBy(fn (Skripsi $s) => [array_search($s->tahap, TahapSkripsi::cases(), true) * -1, $s->mahasiswa->nim])->values();
+    }
+
+    /** Mahasiswa pada tahap Sidang yang belum lulus Kompre. @return Collection<int, Skripsi> */
+    public function belumKompreUntukSidang(): Collection
+    {
+        return $this->berjalan()->load(['mahasiswa.kompre' => fn ($q) => $q->where('status', 'lulus'), 'pembimbingAktif.dosen'])
+            ->filter(fn (Skripsi $s) => $s->tahap === TahapSkripsi::Sidang && $s->mahasiswa->kompre->isEmpty())
+            ->sortBy(fn (Skripsi $s) => $s->mahasiswa->nim)->values();
     }
 
     /**
@@ -342,6 +350,9 @@ class LaporanProdi
                     $r['skripsi']->pembimbingAktif->firstWhere('peran', 'pu')?->dosen->nama_lengkap, $r['skripsi']->pembimbingAktif->firstWhere('peran', 'pp')?->dosen->nama_lengkap])->all()),
             'transisi' => array_merge([['NPM', 'Nama', 'Jalur', 'Tahap', 'Data migrasi', 'PU', 'PP']],
                 $this->transisiBelumKompre()->map(fn (Skripsi $s) => [$s->mahasiswa->nim, $s->mahasiswa->nama, $s->jalur->label(), $s->tahap->label(), $s->data_migrasi ? 'Ya' : 'Tidak',
+                    $s->pembimbingAktif->firstWhere('peran', 'pu')?->dosen->nama_lengkap, $s->pembimbingAktif->firstWhere('peran', 'pp')?->dosen->nama_lengkap])->all()),
+            'kompre-sidang' => array_merge([['NPM', 'Nama', 'Jalur', 'Tahap', 'Data migrasi', 'PU', 'PP']],
+                $this->belumKompreUntukSidang()->map(fn (Skripsi $s) => [$s->mahasiswa->nim, $s->mahasiswa->nama, $s->jalur->label(), $s->tahap->label(), $s->data_migrasi ? 'Ya' : 'Tidak',
                     $s->pembimbingAktif->firstWhere('peran', 'pu')?->dosen->nama_lengkap, $s->pembimbingAktif->firstWhere('peran', 'pp')?->dosen->nama_lengkap])->all()),
             'ujian' => array_merge([['Bulan', 'Jenis', 'Mendaftar', 'Terlaksana', 'Minor', 'Major', 'Ulang', 'Batal/gugur']],
                 collect($this->ujianPerBulan($tahun))->flatMap(fn ($r) => collect($r['jenis'])->filter(fn ($v) => $v['daftar'] > 0)

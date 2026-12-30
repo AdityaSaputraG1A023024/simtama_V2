@@ -64,7 +64,7 @@
                 </tbody>
             </table>
         </div>
-        <p class="muted flex gap-1.5"><x-ikon n="info" size="14" class="mt-0.5 shrink-0" />ACC & rekomendasi pembimbing, log bimbingan, berita acara seminar sebelumnya, lulus Kompre, dan SKS dicek otomatis oleh sistem, jadi tidak perlu dijadikan syarat unggah.</p>
+        <p class="muted flex gap-1.5"><x-ikon n="info" size="14" class="mt-0.5 shrink-0" />ACC & rekomendasi pembimbing, log bimbingan, berita acara seminar sebelumnya, kelulusan Kompre untuk Sidang, dan SKS dicek otomatis oleh sistem, jadi tidak perlu dijadikan syarat unggah.</p>
     </div>
 
     <div class="flex flex-col gap-4 min-w-0">

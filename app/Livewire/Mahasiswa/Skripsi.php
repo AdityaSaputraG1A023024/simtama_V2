@@ -26,7 +26,7 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
-#[Title('Skripsi saya')]
+#[Title('Pengajuan judul & pembimbing')]
 class Skripsi extends Component
 {
     use WithFileUploads;

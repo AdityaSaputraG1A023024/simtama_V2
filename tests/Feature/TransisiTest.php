@@ -20,7 +20,7 @@ use Livewire\Livewire;
 use Tests\Feature\Concerns\AlurSkripsi;
 use Tests\TestCase;
 
-/** Mahasiswa transisi: Kompre sebelum Sidang (bukan Sempro), penanda otomatis/manual, impor data migrasi, rekap. */
+/** Kompre hanya syarat Sidang untuk semua jalur, penanda transisi, impor data migrasi, rekap. */
 class TransisiTest extends TestCase
 {
     use AlurSkripsi, RefreshDatabase;
@@ -38,23 +38,23 @@ class TransisiTest extends TestCase
         return array_column(app(LayananUjian::class)->cek($m, $j), 0);
     }
 
-    public function test_kompre_sebelum_sempro_kecuali_transisi(): void
+    public function test_kompre_hanya_syarat_sidang_bagi_semua_mahasiswa(): void
     {
         $m = $this->kompreDihapus();
         $this->s->update(['tgl_mulai' => '2026-01-10']);
         $l = app(LayananUjian::class);
 
-        // Bukan transisi: Kompre syarat Sempro.
+        // Kompre bukan syarat Sempro bagi mahasiswa reguler maupun transisi.
         $this->assertFalse($this->s->fresh()->isTransisi());
-        $this->assertContains('Belum terpenuhi: Lulus Ujian Komprehensif.', $l->hambatan($m, JenisUjian::Sempro, null));
+        $this->assertNotContains('Lulus Ujian Komprehensif', $this->label($m, JenisUjian::Sempro));
 
-        // Transisi otomatis dari tanggal batas: Kompre pindah ke Sidang.
+        // Status transisi tidak mengubah syarat Sidang.
         app(Pengaturan::class)->set(['kompre.transisi_sebelum' => '2026-06-01']);
         $m = $m->fresh();
         $this->assertTrue($m->skripsiAktif->isTransisi());
         $this->assertNotContains('Lulus Ujian Komprehensif', $this->label($m, JenisUjian::Sempro));
-        $this->assertContains('Lulus Ujian Komprehensif (mahasiswa transisi)', $this->label($m, JenisUjian::Sidang));
-        $this->assertContains('Belum terpenuhi: Lulus Ujian Komprehensif (mahasiswa transisi).', $l->hambatan($m, JenisUjian::Sidang, null));
+        $this->assertContains('Lulus Ujian Komprehensif', $this->label($m, JenisUjian::Sidang));
+        $this->assertContains('Belum terpenuhi: Lulus Ujian Komprehensif.', $l->hambatan($m, JenisUjian::Sidang, null));
 
         // Staf bisa menimpa: bukan transisi.
         Livewire::actingAs($this->staf)->test(Transisi::class)->assertSee($m->nim)->call('atur', $this->s->id, 'tidak');
@@ -62,11 +62,12 @@ class TransisiTest extends TestCase
         Livewire::actingAs($this->staf)->test(Transisi::class)->call('atur', $this->s->id, 'otomatis');
         $this->assertTrue($this->s->fresh()->isTransisi());
 
-        // Rekap menampilkan transisi yang belum lulus Kompre; setelah dicatat lulus, hilang.
-        $this->assertSame([$m->nim], app(LaporanProdi::class)->transisiBelumKompre()->map(fn ($s) => $s->mahasiswa->nim)->all());
+        // Rekap Sidang menampilkan mahasiswa yang belum lulus Kompre; setelah dicatat lulus, hilang.
+        $this->s->update(['tahap' => TahapSkripsi::Sidang]);
+        $this->assertSame([$m->nim], app(LaporanProdi::class)->belumKompreUntukSidang()->map(fn ($s) => $s->mahasiswa->nim)->all());
         app(LayananKompre::class)->catatLama($m, Periode::untuk('kompre', 2025, 11), 'Rekayasa Perangkat Lunak', 78, $this->staf);
-        $this->assertCount(0, app(LaporanProdi::class)->transisiBelumKompre());
-        $this->assertNotContains('Belum terpenuhi: Lulus Ujian Komprehensif (mahasiswa transisi).', $l->hambatan($m->fresh(), JenisUjian::Sidang, null));
+        $this->assertCount(0, app(LaporanProdi::class)->belumKompreUntukSidang());
+        $this->assertNotContains('Belum terpenuhi: Lulus Ujian Komprehensif.', $l->hambatan($m->fresh(), JenisUjian::Sidang, null));
 
         $this->actingAs($m->user)->get(route('kelola.transisi'))->assertForbidden();
     }
@@ -98,7 +99,7 @@ class TransisiTest extends TestCase
         $this->assertTrue($l->lulus($s, JenisUjian::Semhas, true)->data_migrasi);
         $this->assertSame(6, $s->log()->where('fase', 'pra_sidang')->where('status', 'disetujui')->count());
         $this->assertSame($this->pu->id, $s->pu->dosen_id);
-        $this->assertContains('Belum terpenuhi: Lulus Ujian Komprehensif (mahasiswa transisi).', $l->hambatan($m, JenisUjian::Sidang, null));
+        $this->assertContains('Belum terpenuhi: Lulus Ujian Komprehensif.', $l->hambatan($m, JenisUjian::Sidang, null));
 
         $pub = Mahasiswa::query()->where('nim', 'G1A020002')->first()->skripsiAktif;
         $this->assertSame(TahapSkripsi::Artikel, $pub->tahap);

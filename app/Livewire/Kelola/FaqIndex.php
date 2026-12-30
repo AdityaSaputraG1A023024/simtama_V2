@@ -18,7 +18,7 @@ class FaqIndex extends Component
 {
     /** Halaman yang bisa dijadikan tombol tautan jawaban. */
     public const RUTE = [
-        'mahasiswa.kompre' => 'Kompre', 'mahasiswa.skripsi' => 'Skripsi & judul', 'mahasiswa.bimbingan' => 'Bimbingan', 'mahasiswa.ujian' => 'Seminar & sidang',
+        'mahasiswa.kompre' => 'Kompre', 'mahasiswa.skripsi' => 'Pengajuan judul', 'mahasiswa.bimbingan' => 'Bimbingan', 'mahasiswa.ujian' => 'Seminar & sidang',
         'mahasiswa.artikel' => 'Artikel & LoA', 'mahasiswa.akademik' => 'Data akademik', 'mahasiswa.tawaran' => 'Judul tawaran', 'mahasiswa.dosen' => 'Dosen & jadwal',
         'profile.edit' => 'Profil', 'notifikasi.index' => 'Notifikasi', 'arsip' => 'Arsip skripsi',
     ];

@@ -38,9 +38,6 @@ class LayananJudul
         if ($m->status !== 'aktif') {
             $alasan[] = 'Status mahasiswa bukan aktif.';
         }
-        if ($this->pengaturan->get('judul.wajib_lulus_kompre') && ! $m->lulusKompre()) {
-            $alasan[] = 'Belum lulus Ujian Komprehensif.';
-        }
         if ($m->skripsiAktif()->exists()) {
             $alasan[] = 'Anda sudah punya judul skripsi aktif.';
         }
@@ -85,7 +82,7 @@ class LayananJudul
     }
 
     /**
-     * Kabar periode judul (scheduler harian): hari pertama dibuka → mahasiswa yang bisa mengajukan (lulus Kompre, aktif,
+     * Kabar periode judul (scheduler harian): hari pertama dibuka → mahasiswa yang bisa mengajukan (aktif,
      * belum punya skripsi, bukan transisi); hari terakhir → Koordinator Skripsi. Sekali per periode (tabel pengingat_tenggat).
      */
     public function kabariPeriode(): int
@@ -106,7 +103,7 @@ class LayananJudul
         };
         if ($hariIni->isSameDay($p->buka) && $sekali('buka', $p->buka)) {
             $akademik = app(LayananAkademik::class);
-            Mahasiswa::query()->where('status', 'aktif')->whereHas('kompre', fn ($q) => $q->where('status', 'lulus'))
+            Mahasiswa::query()->where('status', 'aktif')
                 ->whereDoesntHave('skripsi', fn ($q) => $q->where('aktif', true))->whereDoesntHave('riwayatTransisi')
                 ->whereDoesntHave('pengajuanJudul', fn ($q) => $q->whereIn('status', [...StatusJudul::berjalan(), StatusJudul::Revisi]))
                 ->with('user')->get()

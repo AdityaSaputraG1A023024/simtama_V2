@@ -25,7 +25,7 @@ class PanduanIndex extends Component
     public const HALAMAN = [
         'dashboard' => 'Beranda',
         'mahasiswa.akademik' => 'Mahasiswa · Data akademik', 'mahasiswa.kompre' => 'Mahasiswa · Ujian Kompre', 'mahasiswa.tawaran' => 'Mahasiswa · Judul tawaran',
-        'mahasiswa.dosen' => 'Mahasiswa · Dosen & jadwal', 'mahasiswa.skripsi' => 'Mahasiswa · Skripsi saya', 'mahasiswa.bimbingan' => 'Mahasiswa · Bimbingan',
+        'mahasiswa.dosen' => 'Mahasiswa · Dosen & jadwal', 'mahasiswa.skripsi' => 'Mahasiswa · Pengajuan judul', 'mahasiswa.bimbingan' => 'Mahasiswa · Bimbingan',
         'mahasiswa.artikel' => 'Mahasiswa · Artikel & LoA', 'mahasiswa.ujian' => 'Mahasiswa · Seminar & sidang', 'mahasiswa.transisi' => 'Mahasiswa · Riwayat transisi',
         'dosen.bimbingan' => 'Dosen · Mahasiswa bimbingan', 'dosen.persetujuan' => 'Dosen · Persetujuan', 'dosen.ujian' => 'Dosen · Seminar & ujian',
         'dosen.jadwal' => 'Dosen · Jadwal & pengumuman', 'dosen.tawaran' => 'Dosen · Tawaran judul', 'dosen.kompre' => 'Dosen · Kompre', 'akademik.pengesahan' => 'Pengesahan data akademik',
